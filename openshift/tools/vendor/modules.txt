@@ -110,7 +110,7 @@ github.com/opencontainers/go-digest
 # github.com/openshift/api v0.0.0-20261117044008-410efb4bfbac
 ## explicit; go 1.26.0
 github.com/openshift/api/config/v1
-# github.com/openshift/cluster-capi-operator/manifests-gen v0.0.0-20261126160215-445e2c2aa8ed
+# github.com/openshift/cluster-capi-operator/manifests-gen v0.0.0-20261130233738-2d87d23d0d22
 ## explicit; go 1.26.0
 github.com/openshift/cluster-capi-operator/manifests-gen
 github.com/openshift/cluster-capi-operator/manifests-gen/providermetadata

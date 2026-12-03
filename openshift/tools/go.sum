@@ -91,8 +91,8 @@ github.com/opencontainers/go-digest v1.0.0 h1:apOUWs51W5PlhuyGyz9FCeeBIOUDA/6nW8
 github.com/opencontainers/go-digest v1.0.0/go.mod h1:0JzlMkj0TRzQZfJkVvzbP0HBR3IKzErnv2BNG4W4MAM=
 github.com/openshift/api v0.0.0-20261117044008-410efb4bfbac h1:gWPqUB3bJxq1qmq8A1dlNDK2BWdSqynbtqtIoXp1P+M=
 github.com/openshift/api v0.0.0-20261117044008-410efb4bfbac/go.mod h1:2oI3aXQFDjjl7l4xA9ZPSkB+l+lyfWLg7P2sWg9yEvM=
-github.com/openshift/cluster-capi-operator/manifests-gen v0.0.0-20261126160215-445e2c2aa8ed h1:ncGWxqoz2PEKafYEmRaHOch2TCPF+aKFBic/WmVhlAw=
-github.com/openshift/cluster-capi-operator/manifests-gen v0.0.0-20261126160215-445e2c2aa8ed/go.mod h1:jgJoKy/sQ5yAu2icDjLj1EX6wfPuo1m8TMu28MZqPn0=
+github.com/openshift/cluster-capi-operator/manifests-gen v0.0.0-20261130233738-2d87d23d0d22 h1:5sW64mr+8m2NFpkW8/uJ775Je/+OSEZMZv7SluYyLYo=
+github.com/openshift/cluster-capi-operator/manifests-gen v0.0.0-20261130233738-2d87d23d0d22/go.mod h1:jgJoKy/sQ5yAu2icDjLj1EX6wfPuo1m8TMu28MZqPn0=
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
 github.com/pmezard/go-difflib v1.0.1-0.20181226105442-5d4384ee4fb2 h1:Jamvg5psRIccs7FGNTlIRMkT8wgtp5eCXdBlqhYGL6U=
 github.com/pmezard/go-difflib v1.0.1-0.20181226105442-5d4384ee4fb2/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
