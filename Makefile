@@ -52,7 +52,6 @@ GOLANGCI_LINT := $(TOOLS_BIN_DIR)/golangci-lint
 KUSTOMIZE := $(TOOLS_BIN_DIR)/kustomize
 MOCKGEN := $(TOOLS_BIN_DIR)/mockgen
 RELEASE_NOTES := $(TOOLS_BIN_DIR)/release-notes
-SETUP_ENVTEST := $(TOOLS_BIN_DIR)/setup-envtest
 
 # Kubebuilder
 export KUBEBUILDER_ENVTEST_KUBERNETES_VERSION ?= 1.25.0
@@ -130,25 +129,47 @@ endif
 $(ARTIFACTS):
 	mkdir -p $@
 
-setup_envtest_extra_args=
-# Use the darwin/amd64 binary until an arm64 version is available
-ifeq ($(shell go env GOOS),darwin)
-	setup_envtest_extra_args += --arch amd64
-endif
-
-# By default setup-envtest will write to $XDG_DATA_HOME, or $HOME/.local/share
-# if that is not defined. Set KUBEBUILDER_ASSETS_DIR to override.
+# The kubebuilder-tools GCS bucket used by setup-envtest returns 401, so fetch
+# the same Kubernetes version from the controller-tools envtest release.
+# Archive members are controller-tools/envtest/<binary>, so strip two components.
+# darwin/amd64 matches the previous setup-envtest --arch selection.
+# A preset KUBEBUILDER_ASSETS is used as-is and is not downloaded over.
+# CI runs: make KUBEBUILDER_ASSETS_DIR=/tmp/data test
 ifdef KUBEBUILDER_ASSETS_DIR
-	setup_envtest_extra_args += --bin-dir $(KUBEBUILDER_ASSETS_DIR)
+ENVTEST_DIR := $(abspath $(KUBEBUILDER_ASSETS_DIR))/envtest-$(KUBEBUILDER_ENVTEST_KUBERNETES_VERSION)
+else
+ENVTEST_DIR := $(abspath $(TOOLS_BIN_DIR)/envtest-$(KUBEBUILDER_ENVTEST_KUBERNETES_VERSION))
 endif
+ENVTEST_GOOS := $(shell go env GOOS)
+ifeq ($(ENVTEST_GOOS),darwin)
+ENVTEST_GOARCH := amd64
+else
+ENVTEST_GOARCH := $(shell go env GOARCH)
+endif
+ENVTEST_URL := https://github.com/kubernetes-sigs/controller-tools/releases/download/envtest-v$(KUBEBUILDER_ENVTEST_KUBERNETES_VERSION)/envtest-v$(KUBEBUILDER_ENVTEST_KUBERNETES_VERSION)-$(ENVTEST_GOOS)-$(ENVTEST_GOARCH).tar.gz
+KUBEBUILDER_ASSETS ?= $(ENVTEST_DIR)
+
+.PHONY: kubebuilder_assets
+kubebuilder_assets: ## Download kube-apiserver, etcd, and kubectl for envtest
+	@if [ "$(KUBEBUILDER_ASSETS)" != "$(ENVTEST_DIR)" ]; then \
+		echo "using KUBEBUILDER_ASSETS from the environment: $(KUBEBUILDER_ASSETS)"; \
+	elif [ -x "$(ENVTEST_DIR)/kube-apiserver" ] && [ -x "$(ENVTEST_DIR)/etcd" ] && [ -x "$(ENVTEST_DIR)/kubectl" ]; then \
+		echo "envtest assets already present at $(ENVTEST_DIR)"; \
+	else \
+		echo "downloading envtest assets from $(ENVTEST_URL)"; \
+		mkdir -p "$(ENVTEST_DIR)"; \
+		curl -fsSL "$(ENVTEST_URL)" | tar -xz -C "$(ENVTEST_DIR)" --strip-components=2; \
+	fi; \
+	test -x "$(KUBEBUILDER_ASSETS)/kube-apiserver" && \
+		test -x "$(KUBEBUILDER_ASSETS)/etcd" && \
+		test -x "$(KUBEBUILDER_ASSETS)/kubectl" || { \
+		echo "ERROR: kube-apiserver, etcd, or kubectl not found under $(KUBEBUILDER_ASSETS)"; \
+		exit 1; \
+	}
 
 .PHONY: test
-test: $(SETUP_ENVTEST) ## Run tests
-	set -xeuf -o pipefail; \
-	if [ -z "$(KUBEBUILDER_ASSETS)" ]; then \
-		KUBEBUILDER_ASSETS=`$(SETUP_ENVTEST) use --use-env -p path $(setup_envtest_extra_args) $(KUBEBUILDER_ENVTEST_KUBERNETES_VERSION)`; \
-	fi; \
-	KUBEBUILDER_ASSETS="$$KUBEBUILDER_ASSETS" go test -v ./... $(TEST_ARGS)
+test: kubebuilder_assets ## Run tests
+	KUBEBUILDER_ASSETS="$(KUBEBUILDER_ASSETS)" go test -v ./... $(TEST_ARGS)
 
 E2E_TEMPLATES_DIR=test/e2e/data/infrastructure-openstack
 E2E_KUSTOMIZE_DIR=test/e2e/data/kustomize
