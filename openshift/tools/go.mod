@@ -2,7 +2,7 @@ module tools
 
 go 1.26.0
 
-require github.com/openshift/cluster-capi-operator/manifests-gen v0.0.0-20261126160215-445e2c2aa8ed
+require github.com/openshift/cluster-capi-operator/manifests-gen v0.0.0-20261205224810-8bc84065ec50
 
 require (
 	github.com/blang/semver/v4 v4.0.0 // indirect
