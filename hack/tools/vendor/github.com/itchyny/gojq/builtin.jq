@@ -2,6 +2,7 @@ def map(f): [.[] | f];
 def add(f): [f] | add;
 def map_values(f): .[] |= f;
 def in(xs): . as $x | xs | has($x);
+def abs: if . < 0 then -. else . end;
 def not: if . then false else true end;
 def select(f): if f then . else empty end;
 
@@ -139,11 +140,14 @@ def todateiso8601: strftime("%Y-%m-%dT%H:%M:%SZ");
 def fromdate: fromdateiso8601;
 def todate: todateiso8601;
 
-def match($re): match($re; null);
+def match($re):
+  if $re | type == "array" then match($re[0]; $re[1]) else match($re; null) end;
 def match($re; $flags): _match($re; $flags; false)[];
-def test($re): test($re; null);
+def test($re):
+  if $re | type == "array" then test($re[0]; $re[1]) else test($re; null) end;
 def test($re; $flags): _match($re; $flags; true);
-def capture($re): capture($re; null);
+def capture($re):
+  if $re | type == "array" then capture($re[0]; $re[1]) else capture($re; null) end;
 def capture($re; $flags): match($re; $flags) | .captures | _captures;
 def scan($re): scan($re; null);
 def scan($re; $flags):
@@ -153,18 +157,14 @@ def scan($re; $flags):
   else
     [.captures[].string]
   end;
-def splits($re; $flags):
-  .[foreach (match($re; $flags + "g"), null) as {$offset, $length}
-      (null; {start: .next, end: $offset, next: $offset + $length})];
+def splits($re; $flags): _splits($re; $flags + "g"; false)[];
 def splits($re): splits($re; null);
-def split($re; $flags): [splits($re; $flags)];
+def split($re; $flags): _splits($re; $flags + "g"; false);
 def sub($re; str): sub($re; str; null);
 def sub($re; str; $flags):
-  reduce match($re; $flags) as {$offset, $length, $captures}
-    ({s: ., r: []};
-      reduce ($captures | _captures | str) as $s
-        (.i = 0; .r[.i] += .s[.next:$offset] + $s | .i += 1) |
-      .next = $offset + $length) | .r[] + .s[.next:] // .s;
+  . as $s | _splits($re; $flags; true) as [$ps, $cs] |
+  [range($cs | length) as $i | [$cs[$i] | str | $ps[$i] + .]] |
+  (transpose[] | add + $ps[-1]) // $s;
 def gsub($re; str): sub($re; str; "g");
 def gsub($re; str; $flags): sub($re; str; $flags + "g");
 

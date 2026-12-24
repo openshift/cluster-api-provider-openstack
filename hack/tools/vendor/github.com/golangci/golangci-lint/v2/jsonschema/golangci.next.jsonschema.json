@@ -516,6 +516,7 @@
         "G122",
         "G123",
         "G124",
+        "G125",
         "G201",
         "G202",
         "G203",
@@ -1383,21 +1384,15 @@
           "additionalProperties": false,
           "properties": {
             "check": {
-              "description": "Program elements to check for exhaustiveness.",
+              "description": "Specify the syntax tree elements that the analysis should check.",
               "type": "array",
               "uniqueItems": true,
               "items": {
-                "type": "string",
-                "examples": ["switch", "map"]
+                "enum": ["switch", "mapliteral", "typeswitch"]
               }
             },
-            "explicit-exhaustive-switch": {
-              "description": "Only run exhaustive check on switches with \"//exhaustive:enforce\" comment.",
-              "type": "boolean",
-              "default": false
-            },
-            "explicit-exhaustive-map": {
-              "description": "Only run exhaustive check on map literals with \"//exhaustive:enforce\" comment.",
+            "explicit-exhaustive": {
+              "description": "Check only if it has '//exhaustive:enforce' comment.",
               "type": "boolean",
               "default": false
             },
@@ -1406,21 +1401,52 @@
               "type": "boolean",
               "default": false
             },
+            "nil-case-required": {
+              "description": "Type switches must include a nil case to be exhaustive.",
+              "type": "boolean",
+              "default": false
+            },
             "default-signifies-exhaustive": {
               "description": "Presence of `default` case in switch statements satisfies exhaustiveness, even if all enum members are not listed.",
               "type": "boolean",
               "default": false
             },
-            "ignore-enum-members": {
-              "description": "Enum members matching `regex` do not have to be listed in switch statements to satisfy exhaustiveness",
-              "type": "string"
+            "ignore-constants": {
+              "description": "Constant names matched by `regexp` do not have to be included in case expressions.",
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
             },
-            "ignore-enum-types": {
-              "description": "Enum types matching the supplied regex do not have to be listed in switch statements to satisfy exhaustiveness.",
-              "type": "string"
+            "ignore-types": {
+              "description": "Switch statements in which the type name is matched by `regexp` are not checked.",
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "only-types": {
+              "description": "Only switch statements in which the type name is matched by `regexp` are checked.",
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
             },
             "package-scope-only": {
               "description": "Consider enums only in package scopes, not in inner scopes.",
+              "type": "boolean",
+              "default": false
+            },
+            "only-iota-constants": {
+              "description": "Only consider enumerated constants declared using iota.",
+              "type": "boolean",
+              "default": false
+            },
+            "disregard-constants-bitwise": {
+              "description": "Disregard enumerated constants that are declared using bitwise operators (& | ^ &^ << >>) in their values.",
               "type": "boolean",
               "default": false
             }
@@ -3353,6 +3379,12 @@
               "description": "Include method names and field names in checks.",
               "type": "boolean",
               "default": false
+            },
+            "mode": {
+              "type": "array",
+              "items": {
+                "enum": ["shadow", "declare"]
+              }
             }
           }
         },
