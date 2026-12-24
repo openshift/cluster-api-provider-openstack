@@ -1,8 +1,0 @@
-approvers:
-  - cloud-team
-  - shiftstack-approvers
-reviewers:
-  - shiftstack-approvers
-  - shiftstack-reviewers
-component: "Cloud Compute"
-subcomponent: "OpenStack Provider"
