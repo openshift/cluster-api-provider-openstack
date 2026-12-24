@@ -347,7 +347,7 @@ github.com/itchyny/go-yaml/internal/plugin
 github.com/itchyny/go-yaml/plugin/errorformat/v3
 github.com/itchyny/go-yaml/plugin/errorformat/v4
 github.com/itchyny/go-yaml/plugin/loaderlimits
-# github.com/itchyny/gojq v0.12.20
+# github.com/itchyny/gojq v0.12.21
 ## explicit; go 1.24.0
 github.com/itchyny/gojq
 github.com/itchyny/gojq/cli
