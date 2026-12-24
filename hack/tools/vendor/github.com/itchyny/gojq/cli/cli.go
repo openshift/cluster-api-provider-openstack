@@ -17,7 +17,7 @@ import (
 
 const name = "gojq"
 
-const version = "0.12.20"
+const version = "0.12.21"
 
 var revision = "HEAD"
 
@@ -146,11 +146,13 @@ Usage:
 	if i := cli.outputIndent; i != nil {
 		if *i > 9 {
 			return fmt.Errorf("too many indentation count: %d", *i)
+		} else if *i == -1 {
+			cli.outputIndent, cli.outputTab = nil, true
 		} else if *i < 0 {
 			return fmt.Errorf("negative indentation count: %d", *i)
 		}
 	}
-	if opts.OutputYAML && opts.OutputTab {
+	if opts.OutputYAML && cli.outputTab {
 		return errors.New("cannot use tabs for YAML output")
 	}
 	cli.inputRaw, cli.inputStream, cli.inputYAML, cli.inputSlurp =
@@ -358,7 +360,7 @@ func (cli *cli) process(iter inputIter, code *gojq.Code) error {
 				if v := e.Value(); v != nil {
 					_ = (&rawMarshaler{m: newEncoder(false, -1)}).marshal(v, cli.errStream)
 				}
-				err = e
+				err = &exitCodeError{e.ExitCode()}
 				break
 			}
 			fmt.Fprintf(cli.errStream, "%s: %s\n", name, e)
@@ -382,7 +384,9 @@ func (cli *cli) printValues(iter gojq.Iter) error {
 			return err
 		}
 		if cli.outputYAMLSeparator {
-			cli.outStream.Write([]byte("---\n"))
+			if _, err := cli.outStream.Write([]byte("---\n")); err != nil {
+				return err
+			}
 		} else {
 			cli.outputYAMLSeparator = cli.outputYAML
 		}
@@ -398,9 +402,13 @@ func (cli *cli) printValues(iter gojq.Iter) error {
 		}
 		if !cli.outputYAML {
 			if cli.outputRaw0 {
-				cli.outStream.Write([]byte{'\x00'})
+				if _, err := cli.outStream.Write([]byte{'\x00'}); err != nil {
+					return err
+				}
 			} else if !cli.outputJoin {
-				cli.outStream.Write([]byte{'\n'})
+				if _, err := cli.outStream.Write([]byte{'\n'}); err != nil {
+					return err
+				}
 			}
 		}
 	}
