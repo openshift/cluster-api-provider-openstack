@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"iter"
+	"math"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -44,7 +45,11 @@ func (err *exitCodeError) Error() string {
 func (*exitCodeError) isEmptyError() {}
 
 func (err *exitCodeError) ExitCode() int {
-	return err.code
+	if err.code == math.MinInt || err.code == math.MaxInt ||
+		err.code != 0 && err.code&0xff == 0 {
+		return exitCodeDefaultErr
+	}
+	return err.code & 0xff
 }
 
 type flagParseError struct {
@@ -221,7 +226,7 @@ func trimLastInvalidRune(s string) string {
 		if b := s[i]; b < utf8.RuneSelf {
 			return s[:i+1]
 		} else if utf8.RuneStart(b) {
-			if r, _ := utf8.DecodeRuneInString(s[i:]); r == utf8.RuneError {
+			if r, size := utf8.DecodeRuneInString(s[i:]); r == utf8.RuneError && size == 1 {
 				return s[:i]
 			}
 			break
